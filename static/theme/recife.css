@@ -1,9 +1,8 @@
 /* ==========================================================================
-   Tema COR · Centro de Operações do Recife
+   Tema visual do bolão
    --------------------------------------------------------------------------
-   Base visual de "sala de operações" (superfícies escuras, leituras
-   numéricas, indicadores de estado) sobre a identidade da Prefeitura do
-   Recife (Manual de Marca 2021):
+   Superfícies escuras, leituras numéricas e indicadores de estado sobre
+   a identidade visual da Prefeitura do Recife (Manual de Marca 2021):
 
    - três cores institucionais: azul (principal, deve predominar), verde e
      laranja, cada uma em par claro/escuro aplicado em degradê a -45°;
@@ -50,7 +49,7 @@
      atinja contraste AA (4,5:1) em toda a extensão. Use em botões. */
   --grad-azul-texto: linear-gradient(135deg, #0b72d4, var(--pcr-azul));
 
-  /* Sala de operações */
+  /* Superfícies escuras */
   --bg: #050b1c;
   --surface: #0a1530;
   --surface-2: #0e1c3d;
@@ -155,7 +154,7 @@ a {
 
 /* ---------- barra superior com abas (motivo do manual) ------------------ */
 
-.cor-topbar {
+.ui-topbar {
   position: relative;
   z-index: 2;
   display: flex;
@@ -164,12 +163,12 @@ a {
   gap: 16px;
 }
 
-.cor-tabs {
+.ui-tabs {
   display: flex;
   min-width: 0;
 }
 
-.cor-tab {
+.ui-tab {
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -187,7 +186,7 @@ a {
 
 /* A forma vem de um pseudo-elemento inclinado: base arredondada e borda
    direita em diagonal, como as abas do cabeçalho do manual. */
-.cor-tab::before {
+.ui-tab::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -197,39 +196,39 @@ a {
   transform-origin: 0 0;
 }
 
-.cor-tab:first-child {
+.ui-tab:first-child {
   margin-left: -28px;
   padding-left: 52px;
 }
 
-.cor-tab + .cor-tab {
+.ui-tab + .ui-tab {
   margin-left: -20px;
   padding-left: 42px;
 }
 
-.cor-tab:nth-child(1) { z-index: 3; }
-.cor-tab:nth-child(2) { z-index: 2; }
-.cor-tab:nth-child(3) { z-index: 1; }
+.ui-tab:nth-child(1) { z-index: 3; }
+.ui-tab:nth-child(2) { z-index: 2; }
+.ui-tab:nth-child(3) { z-index: 1; }
 
-.cor-tab--verde::before { background: var(--grad-verde); }
-.cor-tab--laranja::before { background: var(--grad-laranja); }
-.cor-tab--azul::before { background: var(--grad-azul-texto); }
+.ui-tab--verde::before { background: var(--grad-verde); }
+.ui-tab--laranja::before { background: var(--grad-laranja); }
+.ui-tab--azul::before { background: var(--grad-azul-texto); }
 
-.cor-tab--outline {
+.ui-tab--outline {
   color: var(--pcr-azul-claro);
 }
 
-.cor-tab--outline::before {
+.ui-tab--outline::before {
   border: 1.5px solid var(--pcr-azul-claro);
   border-top: 0;
 }
 
 /* texto escuro sobre o laranja: contraste AA */
-.cor-tab--laranja {
+.ui-tab--laranja {
   color: var(--on-laranja);
 }
 
-.cor-topbar__status {
+.ui-topbar__status {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -237,7 +236,7 @@ a {
   flex: none;
 }
 
-.cor-live {
+.ui-live {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -247,26 +246,26 @@ a {
   text-transform: uppercase;
 }
 
-.cor-live i {
+.ui-live i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--ok);
-  animation: cor-pulse 2s ease-out infinite;
+  animation: ui-pulse 2s ease-out infinite;
 }
 
-.cor-live.is-off i {
+.ui-live.is-off i {
   background: var(--alerta);
   animation: none;
 }
 
-@keyframes cor-pulse {
+@keyframes ui-pulse {
   0% { box-shadow: 0 0 0 0 rgba(66, 218, 46, 0.55); }
   70% { box-shadow: 0 0 0 8px rgba(66, 218, 46, 0); }
   100% { box-shadow: 0 0 0 0 rgba(66, 218, 46, 0); }
 }
 
-.cor-clock {
+.ui-clock {
   color: var(--text-2);
   font: 500 13px/1 var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -275,7 +274,7 @@ a {
 
 /* ---------- tipografia de apoio ---------------------------------------- */
 
-.cor-eyebrow {
+.ui-eyebrow {
   margin: 0;
   color: var(--pcr-azul-claro);
   font: 700 11px/1.4 var(--font-sans);
@@ -283,7 +282,7 @@ a {
   text-transform: uppercase;
 }
 
-.cor-label {
+.ui-label {
   display: block;
   margin: 0 0 8px;
   color: var(--text-2);
@@ -293,7 +292,7 @@ a {
 
 /* ---------- cartões ------------------------------------------------------ */
 
-.cor-card {
+.ui-card {
   position: relative;
   min-width: 0;
   padding: 24px;
@@ -303,7 +302,7 @@ a {
 }
 
 /* filete superior em degradê, como uma luz de status do painel */
-.cor-card::before {
+.ui-card::before {
   content: "";
   position: absolute;
   top: -1px;
@@ -315,7 +314,7 @@ a {
 }
 
 /* etiqueta numerada do painel: mini-aba inclinada */
-.cor-tag {
+.ui-tag {
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -329,7 +328,7 @@ a {
   font: 700 12px/1 var(--font-mono);
 }
 
-.cor-tag::before {
+.ui-tag::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -339,9 +338,9 @@ a {
   transform: skewX(-18deg);
 }
 
-/* ---------- leituras (KPIs de sala de operações) ------------------------ */
+/* ---------- leituras (indicadores do topo) ------------------------------- */
 
-.cor-readouts {
+.ui-readouts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
@@ -352,33 +351,33 @@ a {
   background: var(--line);
 }
 
-.cor-readout {
+.ui-readout {
   min-width: 0;
   padding: 14px 18px 16px;
   background: var(--surface);
 }
 
-.cor-readout dt {
+.ui-readout dt {
   color: var(--text-3);
   font: 700 10.5px/1.3 var(--font-sans);
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-.cor-readout dd {
+.ui-readout dd {
   margin: 6px 0 0;
   color: var(--text);
   font: 700 28px/1.1 var(--font-sans);
 }
 
-.cor-readout dd small {
+.ui-readout dd small {
   margin-left: 2px;
   color: var(--text-3);
   font-size: 15px;
   font-weight: 600;
 }
 
-.cor-readout dd.is-mono {
+.ui-readout dd.is-mono {
   font-family: var(--font-mono);
   font-size: 24px;
   font-variant-numeric: tabular-nums;
@@ -386,7 +385,7 @@ a {
 }
 
 /* medidor: trilha no mesmo tom da cor de preenchimento */
-.cor-meter {
+.ui-meter {
   height: 6px;
   margin-top: 10px;
   overflow: hidden;
@@ -394,7 +393,7 @@ a {
   background: rgba(0, 138, 244, 0.18);
 }
 
-.cor-meter > span {
+.ui-meter > span {
   display: block;
   width: 0;
   height: 100%;
@@ -405,7 +404,7 @@ a {
 
 /* ---------- formulários ---------------------------------------------- */
 
-.cor-input {
+.ui-input {
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
@@ -417,30 +416,30 @@ a {
   transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
-.cor-input::placeholder {
+.ui-input::placeholder {
   color: var(--text-3);
 }
 
 @media (hover: hover) {
-  .cor-input:hover {
+  .ui-input:hover {
     border-color: #3a5592;
   }
 }
 
-.cor-input:focus {
+.ui-input:focus {
   outline: none;
   border-color: var(--pcr-azul-claro);
   background: var(--surface-3);
   box-shadow: var(--focus-ring);
 }
 
-.cor-input[aria-invalid="true"] {
+.ui-input[aria-invalid="true"] {
   border-color: var(--erro);
 }
 
 /* ---------- botões -------------------------------------------------------- */
 
-.cor-btn {
+.ui-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -458,56 +457,56 @@ a {
   transition: background-color 0.15s, border-color 0.15s, filter 0.15s, transform 0.05s;
 }
 
-.cor-btn svg {
+.ui-btn svg {
   flex: none;
   width: 18px;
   height: 18px;
 }
 
 @media (hover: hover) {
-  .cor-btn:hover {
+  .ui-btn:hover {
     border-color: var(--pcr-azul-claro);
     background: var(--surface-3);
   }
 
-  .cor-btn--ghost:hover {
+  .ui-btn--ghost:hover {
     border-color: var(--line-strong);
     background: var(--surface-2);
     color: var(--text);
   }
 
-  .cor-btn--primary:hover {
+  .ui-btn--primary:hover {
     background: var(--grad-azul-texto);
     filter: brightness(1.1);
   }
 
-  .cor-btn--danger:hover {
+  .ui-btn--danger:hover {
     border-color: rgba(255, 100, 100, 0.6);
     background: rgba(255, 100, 100, 0.08);
     color: var(--erro-texto);
   }
 
-  .cor-seg button:hover {
+  .ui-seg button:hover {
     color: var(--text);
   }
 }
 
-.cor-btn:active {
+.ui-btn:active {
   transform: translateY(1px);
 }
 
-.cor-btn:focus-visible {
+.ui-btn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.cor-btn--ghost {
+.ui-btn--ghost {
   border-color: transparent;
   background: transparent;
   color: var(--text-2);
 }
 
-.cor-btn--primary {
+.ui-btn--primary {
   border: 0;
   background: var(--grad-azul-texto);
   color: #fff;
@@ -517,20 +516,20 @@ a {
 }
 
 /* destructive action: quiet until hovered, but never mistaken for a link */
-.cor-btn--danger {
+.ui-btn--danger {
   border-color: var(--line);
   background: transparent;
   color: var(--text-2);
 }
 
-.cor-btn[disabled] {
+.ui-btn[disabled] {
   cursor: progress;
   opacity: 0.65;
 }
 
 /* ---------- mensagens (ícone + texto, nunca só cor) ------------------------ */
 
-.cor-msg {
+.ui-msg {
   display: flex;
   gap: 8px;
   align-items: flex-start;
@@ -540,11 +539,11 @@ a {
   line-height: 1.45;
 }
 
-.cor-msg:empty {
+.ui-msg:empty {
   display: none;
 }
 
-.cor-msg::before {
+.ui-msg::before {
   display: grid;
   flex: none;
   place-items: center;
@@ -555,27 +554,27 @@ a {
   font: 800 11px/1 var(--font-sans);
 }
 
-.cor-msg--error {
+.ui-msg--error {
   color: var(--erro-texto);
 }
 
-.cor-msg--error::before {
+.ui-msg--error::before {
   content: "!";
   background: var(--erro);
   color: #1d0505;
 }
 
-.cor-msg--ok {
+.ui-msg--ok {
   color: var(--text);
 }
 
-.cor-msg--ok::before {
+.ui-msg--ok::before {
   content: "✓";
   background: var(--ok);
   color: #04210a;
 }
 
-.cor-msg--info::before {
+.ui-msg--info::before {
   content: "i";
   background: var(--pcr-azul-claro);
   color: #00172b;
@@ -584,7 +583,7 @@ a {
 
 /* ---------- controle segmentado ------------------------------------------ */
 
-.cor-seg {
+.ui-seg {
   display: inline-flex;
   padding: 3px;
   border: 1px solid var(--line);
@@ -592,7 +591,7 @@ a {
   background: var(--surface-2);
 }
 
-.cor-seg button {
+.ui-seg button {
   appearance: none;
   padding: 8px 12px;
   border: 0;
@@ -603,7 +602,7 @@ a {
   cursor: pointer;
 }
 
-.cor-seg button[aria-pressed="true"] {
+.ui-seg button[aria-pressed="true"] {
   background: var(--surface-3);
   color: var(--text);
   box-shadow: inset 0 0 0 1px var(--line-strong);
@@ -611,7 +610,7 @@ a {
 
 /* ---------- dezena em destaque -------------------------------------------- */
 
-.cor-chip {
+.ui-chip {
   display: inline-grid;
   place-items: center;
   min-width: 46px;
@@ -623,7 +622,7 @@ a {
   font: 800 19px/1 var(--font-mono);
 }
 
-.cor-chip--sm {
+.ui-chip--sm {
   min-width: 34px;
   height: 30px;
   border-radius: 8px;

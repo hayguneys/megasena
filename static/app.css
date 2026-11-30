@@ -1,5 +1,5 @@
 /* Layout and components of the bolão pages. Colors, fonts and the shared
-   components come from theme/cor-recife.css. */
+   components come from theme/recife.css. */
 
 .skip-link {
   position: absolute;
@@ -220,7 +220,7 @@
   margin-bottom: 10px;
 }
 
-.volante-head .cor-label {
+.volante-head .ui-label {
   margin: 0;
 }
 
@@ -305,7 +305,7 @@
   margin-top: 24px;
 }
 
-.actions .cor-btn--primary {
+.actions .ui-btn--primary {
   flex: 1 1 100%;
   min-height: 56px;
   font-size: 17px;
@@ -609,7 +609,7 @@
   gap: 24px;
 }
 
-.cor-readouts--3 {
+.ui-readouts--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -636,7 +636,7 @@
   white-space: nowrap;
 }
 
-.adm-table .cor-btn {
+.adm-table .ui-btn {
   min-height: 36px;
   padding: 0 12px;
   font-size: 13px;
@@ -707,8 +707,8 @@
 }
 
 @media (max-width: 760px) {
-  .cor-readouts,
-  .cor-readouts--3 {
+  .ui-readouts,
+  .ui-readouts--3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -716,8 +716,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .cor-tab--outline,
-  .cor-clock {
+  .ui-tab--outline,
+  .ui-clock {
     display: none;
   }
 }
@@ -735,46 +735,46 @@
     font-size: 16px;
   }
 
-  .cor-card {
+  .ui-card {
     padding: 20px 16px;
   }
 
-  .cor-card::before {
+  .ui-card::before {
     left: 16px;
   }
 
-  .cor-readout {
+  .ui-readout {
     padding: 12px 14px 14px;
   }
 
-  .cor-readout dd {
+  .ui-readout dd {
     font-size: 24px;
   }
 
-  .cor-readout dd.is-mono {
+  .ui-readout dd.is-mono {
     font-size: 20px;
   }
 
-  .cor-tab {
+  .ui-tab {
     height: 36px;
     padding: 0 20px 0 18px;
     font-size: 10px;
     letter-spacing: 0.16em;
   }
 
-  .cor-tab:first-child {
+  .ui-tab:first-child {
     padding-left: 40px;
   }
 
-  .cor-tab + .cor-tab {
+  .ui-tab + .ui-tab {
     padding-left: 32px;
   }
 
-  .cor-topbar__status {
+  .ui-topbar__status {
     padding: 11px 16px 0 0;
   }
 
-  .cor-live span {
+  .ui-live span {
     display: none;
   }
 

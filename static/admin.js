@@ -17,8 +17,8 @@
 
   function say(text, kind) {
     msg.textContent = text || '';
-    msg.classList.remove('cor-msg--error', 'cor-msg--ok');
-    if (text && kind) msg.classList.add(`cor-msg--${kind}`);
+    msg.classList.remove('ui-msg--error', 'ui-msg--ok');
+    if (text && kind) msg.classList.add(`ui-msg--${kind}`);
   }
 
   async function load() {
@@ -80,14 +80,14 @@
 
       const nums = el('td');
       const chips = el('div', 'chips');
-      e.numbers.forEach((n) => chips.appendChild(el('span', 'cor-chip cor-chip--sm', pad(n))));
+      e.numbers.forEach((n) => chips.appendChild(el('span', 'ui-chip ui-chip--sm', pad(n))));
       nums.appendChild(chips);
       tr.appendChild(nums);
 
       tr.appendChild(el('td', 'num', e.createdDisplay));
 
       const actions = el('td');
-      const del = el('button', 'cor-btn cor-btn--danger', 'Excluir');
+      const del = el('button', 'ui-btn ui-btn--danger', 'Excluir');
       del.type = 'button';
       del.setAttribute('aria-label', `Excluir a participação de ${e.name}`);
       del.addEventListener('click', () => remove(e));

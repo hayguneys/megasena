@@ -7,44 +7,44 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Organização · Bolão Mega da Virada {{ANO}}</title>
   <link rel="icon" type="image/svg+xml" href="static/favicon.svg?v={{V}}">
-  <link rel="stylesheet" href="static/theme/cor-recife.css?v={{V}}">
+  <link rel="stylesheet" href="static/theme/recife.css?v={{V}}">
   <link rel="stylesheet" href="static/app.css?v={{V}}">
   <script src="static/admin.js?v={{V}}" defer></script>
 </head>
 <body>
-  <header class="cor-topbar">
-    <div class="cor-tabs">
-      <span class="cor-tab cor-tab--verde">{{GRUPO}}</span>
-      <span class="cor-tab cor-tab--laranja">Mega da Virada {{ANO}}</span>
-      <span class="cor-tab cor-tab--outline">Organização</span>
+  <header class="ui-topbar">
+    <div class="ui-tabs">
+      <span class="ui-tab ui-tab--verde">{{GRUPO}}</span>
+      <span class="ui-tab ui-tab--laranja">Mega da Virada {{ANO}}</span>
+      <span class="ui-tab ui-tab--outline">Organização</span>
     </div>
   </header>
 
   <main class="page">
     <section class="hero" aria-labelledby="titulo">
       <div>
-        <p class="cor-eyebrow">Área restrita da organização</p>
+        <p class="ui-eyebrow">Área restrita da organização</p>
         <h1 id="titulo">Participações do bolão</h1>
       </div>
-      <dl class="cor-readouts cor-readouts--3" aria-label="Resumo">
-        <div class="cor-readout"><dt>Participantes</dt><dd id="adm-participantes">—</dd></div>
-        <div class="cor-readout"><dt>Dezenas escolhidas</dt><dd><span id="adm-dezenas">—</span><small>/60</small></dd></div>
-        <div class="cor-readout"><dt>Mais escolhida</dt><dd><span id="adm-top">—</span><small id="adm-top-n"></small></dd></div>
+      <dl class="ui-readouts ui-readouts--3" aria-label="Resumo">
+        <div class="ui-readout"><dt>Participantes</dt><dd id="adm-participantes">—</dd></div>
+        <div class="ui-readout"><dt>Dezenas escolhidas</dt><dd><span id="adm-dezenas">—</span><small>/60</small></dd></div>
+        <div class="ui-readout"><dt>Mais escolhida</dt><dd><span id="adm-top">—</span><small id="adm-top-n"></small></dd></div>
       </dl>
       <div class="adm-actions">
-        <a class="cor-btn cor-btn--primary" href="admin/export.csv">
+        <a class="ui-btn ui-btn--primary" href="admin/export.csv">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
           Baixar planilha (CSV)
         </a>
-        <a class="cor-btn" href="./">Ver a página pública</a>
+        <a class="ui-btn" href="./">Ver a página pública</a>
       </div>
     </section>
 
     <div class="adm-stack">
-      <section class="cor-card" aria-labelledby="t-lista">
+      <section class="ui-card" aria-labelledby="t-lista">
         <header class="card-head">
           <div class="card-title">
-            <span class="cor-tag" aria-hidden="true">01</span>
+            <span class="ui-tag" aria-hidden="true">01</span>
             <div>
               <h2 id="t-lista">Participantes</h2>
               <p class="card-sub">Em ordem de chegada. Excluir apaga a participação e deixa a pessoa se registrar de novo.</p>
@@ -59,13 +59,13 @@
             <tbody id="adm-linhas"></tbody>
           </table>
         </div>
-        <p class="cor-msg" id="adm-msg" role="status" aria-live="polite"></p>
+        <p class="ui-msg" id="adm-msg" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="cor-card" aria-labelledby="t-donos">
+      <section class="ui-card" aria-labelledby="t-donos">
         <header class="card-head">
           <div class="card-title">
-            <span class="cor-tag" aria-hidden="true">02</span>
+            <span class="ui-tag" aria-hidden="true">02</span>
             <div>
               <h2 id="t-donos">Quem escolheu cada dezena</h2>
               <p class="card-sub">Passe o mouse sobre uma dezena para ver todos os nomes.</p>

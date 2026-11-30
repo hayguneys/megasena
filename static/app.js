@@ -48,8 +48,8 @@
 
   function setMsg(el, text, kind) {
     el.textContent = text || '';
-    el.classList.remove('cor-msg--error', 'cor-msg--ok', 'cor-msg--info');
-    if (text && kind) el.classList.add(`cor-msg--${kind}`);
+    el.classList.remove('ui-msg--error', 'ui-msg--ok', 'ui-msg--info');
+    if (text && kind) el.classList.add(`ui-msg--${kind}`);
   }
 
   function fieldError(input, msgEl, text) {
@@ -537,7 +537,7 @@
     chips.textContent = '';
     for (const n of entry.numbers) {
       const s = document.createElement('span');
-      s.className = 'cor-chip';
+      s.className = 'ui-chip';
       s.textContent = pad(n);
       chips.appendChild(s);
     }
