@@ -1,0 +1,8 @@
+target
+dados
+.git
+.gitignore
+.dockerignore
+Dockerfile
+stack.yml
+*.md

@@ -1,0 +1,21 @@
+[package]
+name = "megasena"
+version = "1.0.0"
+edition = "2021"
+description = "Bolão da Mega da Virada: coleta de dezenas e histórico de sorteios"
+publish = false
+
+[dependencies]
+axum = "0.8"
+base64 = "0.22"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time", "sync"] }
+tower-http = { version = "0.6", features = ["compression-gzip"] }
+ureq = { version = "2", features = ["json"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

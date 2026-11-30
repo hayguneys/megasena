@@ -1,0 +1,92 @@
+# Stack Swarm do Bolão da Mega da Virada: Portainer > Stacks > Add stack
+#
+# Publica em http://apps-sevs.recife.pe.gov.br/megasena/ pelo Traefik da rede
+# traefik-public, no mesmo padrão da stack gestantes-ist.
+#
+# Antes do deploy:
+#
+#   1. A IMAGEM no registry:
+#        docker build -t apps-sevs.recife.pe.gov.br/megasena:2026.11.30 .
+#        docker push apps-sevs.recife.pe.gov.br/megasena:2026.11.30
+#      e defina MEGASENA_IMAGE_TAG=2026.11.30 nas variáveis da stack.
+#
+#   2. O SEGREDO com a senha da área da organização (/megasena/admin):
+#        printf 'senha-forte-aqui' | docker secret create megasena_admin_senha -
+#      (ou Portainer > Secrets > Add secret, nome megasena_admin_senha)
+#
+# Os dados (participantes + histórico de sorteios) ficam num SQLite no volume
+# megasena-dados. Por isso: UMA réplica, fixada no manager, e stop-first na
+# atualização, para que nunca existam dois processos escrevendo no mesmo arquivo.
+
+version: "3.8"
+
+services:
+  megasena:
+    image: apps-sevs.recife.pe.gov.br/megasena:${MEGASENA_IMAGE_TAG:-latest}
+    environment:
+      DATA_DIR: /data
+      ADMIN_USER: organizacao
+      ADMIN_PASSWORD_FILE: /run/secrets/megasena_admin_senha
+      # Texto da primeira aba do cabeçalho (ex.: o nome da equipe).
+      BOLAO_GROUP: "${BOLAO_GROUP:-Bolão da equipe}"
+      # Data/hora do sorteio, mostrada no cabeçalho (com fuso).
+      DRAW_AT: "2026-12-31T20:00:00-03:00"
+      # Prazo para registrar os jogos: a contagem regressiva do topo mira aqui
+      # e, depois dele, o formulário e a API recusam novas participações.
+      # Para prorrogar, mude a data e atualize a stack.
+      DEADLINE_AT: "2026-12-20T23:59:59-03:00"
+      # Busca concursos novos na API pública da Caixa a cada 6 h. Se o nó não
+      # tiver saída para a internet, use "false": o histórico embutido na
+      # imagem (até o concurso 3092, de 29/11/2026) continua valendo.
+      CAIXA_SYNC: "true"
+      CAIXA_SYNC_HOURS: "6"
+      # Proxy de saída, se a rede exigir:
+      # HTTPS_PROXY: "http://endereco-do-proxy:3128"
+    secrets:
+      - megasena_admin_senha
+    volumes:
+      - megasena-dados:/data
+    networks:
+      - traefik-public
+    stop_grace_period: 20s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          memory: 128M
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=traefik-public"
+        - "traefik.http.routers.megasena.rule=(Host(`apps-sevs.recife.pe.gov.br`) && PathPrefix(`/megasena`)) || PathPrefix(`/megasena`)"
+        - "traefik.http.routers.megasena.entrypoints=web"
+        # /megasena -> /megasena/ (os links da página são relativos)
+        - "traefik.http.middlewares.megasena-barra.redirectregex.regex=^https?://[^/]+/megasena$$"
+        - "traefik.http.middlewares.megasena-barra.redirectregex.replacement=/megasena/"
+        - "traefik.http.middlewares.megasena-barra.redirectregex.permanent=true"
+        - "traefik.http.middlewares.megasena-stripprefix.stripprefix.prefixes=/megasena"
+        - "traefik.http.routers.megasena.middlewares=megasena-barra,megasena-stripprefix"
+        - "traefik.http.services.megasena.loadbalancer.server.port=8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  traefik-public:
+    external: true
+
+volumes:
+  megasena-dados:
+
+secrets:
+  megasena_admin_senha:
+    external: true

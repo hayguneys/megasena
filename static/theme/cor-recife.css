@@ -1,0 +1,640 @@
+/* ==========================================================================
+   Tema COR · Centro de Operações do Recife
+   --------------------------------------------------------------------------
+   Base visual de "sala de operações" (superfícies escuras, leituras
+   numéricas, indicadores de estado) sobre a identidade da Prefeitura do
+   Recife (Manual de Marca 2021):
+
+   - três cores institucionais: azul (principal, deve predominar), verde e
+     laranja, cada uma em par claro/escuro aplicado em degradê a -45°;
+   - abas com cantos arredondados e borda em diagonal (cabeçalho do manual);
+   - rótulos em caixa alta com espaçamento largo entre letras.
+
+   A família institucional é a BR Omny (licenciada). Aqui usamos Plus Jakarta
+   Sans (OFL), geométrica e próxima, e JetBrains Mono (OFL) para números.
+   Para trocar o tema, basta editar os tokens em :root.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Paleta institucional PCR 2021 (valores RGB do manual) */
+  --pcr-azul-claro: #008af4;    /*   0 138 244 */
+  --pcr-azul: #173db7;          /*  23  61 183 */
+  --pcr-verde-claro: #42da2e;   /*  66 218  46 */
+  --pcr-verde: #006e2b;         /*   0 110  43 */
+  --pcr-laranja-claro: #fc9346; /* 252 147  70 */
+  --pcr-laranja: #e94e1b;       /* 233  78  27 */
+
+  /* -45° no manual = 135deg em CSS (claro no alto à esquerda) */
+  --grad-azul: linear-gradient(135deg, var(--pcr-azul-claro), var(--pcr-azul));
+  --grad-verde: linear-gradient(135deg, var(--pcr-verde-claro), var(--pcr-verde));
+  --grad-laranja: linear-gradient(135deg, var(--pcr-laranja-claro), var(--pcr-laranja));
+  /* Mesmo degradê azul com o ponto claro escurecido para que texto branco
+     atinja contraste AA (4,5:1) em toda a extensão. Use em botões. */
+  --grad-azul-texto: linear-gradient(135deg, #0b72d4, var(--pcr-azul));
+
+  /* Sala de operações */
+  --bg: #050b1c;
+  --surface: #0a1530;
+  --surface-2: #0e1c3d;
+  --surface-3: #13264f;
+  --line: #1e2f57;
+  --line-strong: #2c4377;
+  --text: #eaf1ff;
+  --text-2: #a3b4d6;
+  --text-3: #7387ae;
+  --on-laranja: #1a0a02;
+
+  /* Estados: sempre acompanhados de ícone e texto */
+  --ok: var(--pcr-verde-claro);
+  --alerta: #fbb315;
+  --erro: #ff6464;
+  --erro-texto: #ff9c9c;
+
+  /* Gráficos: par azul/laranja validado (CVD e contraste) sobre --surface */
+  --chart-bar: var(--pcr-azul-claro);
+  --chart-bar-hover: #3da6ff;
+  --chart-mine: var(--pcr-laranja);
+  --chart-mine-hover: #f26d3d;
+  --chart-grid: #182850;
+  --chart-axis: #34497a;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --radius-s: 8px;
+  --radius: 14px;
+  --radius-l: 20px;
+  --focus-ring: 0 0 0 3px rgba(0, 138, 244, 0.45);
+}
+
+/* ---------- base ------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Grade discreta de painel de monitoramento + brilhos institucionais */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 0% -8%, rgba(0, 138, 244, 0.2), transparent 62%),
+    radial-gradient(760px 460px at 100% 108%, rgba(233, 78, 27, 0.1), transparent 60%),
+    linear-gradient(rgba(120, 160, 255, 0.045) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(120, 160, 255, 0.045) 1px, transparent 1px) 0 0 / 44px 44px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Components have their own pressed/selected states; skip the default flash. */
+a,
+button,
+input,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--pcr-azul-claro);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pcr-azul-claro);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(0, 138, 244, 0.35);
+}
+
+/* ---------- barra superior com abas (motivo do manual) ------------------ */
+
+.cor-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cor-tabs {
+  display: flex;
+  min-width: 0;
+}
+
+.cor-tab {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 30px 0 26px;
+  color: #fff;
+  font: 700 11px/1 var(--font-sans);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A forma vem de um pseudo-elemento inclinado: base arredondada e borda
+   direita em diagonal, como as abas do cabeçalho do manual. */
+.cor-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0 0 16px 16px;
+  transform: skewX(-32deg);
+  transform-origin: 0 0;
+}
+
+.cor-tab:first-child {
+  margin-left: -28px;
+  padding-left: 52px;
+}
+
+.cor-tab + .cor-tab {
+  margin-left: -20px;
+  padding-left: 42px;
+}
+
+.cor-tab:nth-child(1) { z-index: 3; }
+.cor-tab:nth-child(2) { z-index: 2; }
+.cor-tab:nth-child(3) { z-index: 1; }
+
+.cor-tab--verde::before { background: var(--grad-verde); }
+.cor-tab--laranja::before { background: var(--grad-laranja); }
+.cor-tab--azul::before { background: var(--grad-azul-texto); }
+
+.cor-tab--outline {
+  color: var(--pcr-azul-claro);
+}
+
+.cor-tab--outline::before {
+  border: 1.5px solid var(--pcr-azul-claro);
+  border-top: 0;
+}
+
+/* texto escuro sobre o laranja: contraste AA */
+.cor-tab--laranja {
+  color: var(--on-laranja);
+}
+
+.cor-topbar__status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px 0 0;
+  flex: none;
+}
+
+.cor-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font: 700 11px/1 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.cor-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  animation: cor-pulse 2s ease-out infinite;
+}
+
+.cor-live.is-off i {
+  background: var(--alerta);
+  animation: none;
+}
+
+@keyframes cor-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(66, 218, 46, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(66, 218, 46, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(66, 218, 46, 0); }
+}
+
+.cor-clock {
+  color: var(--text-2);
+  font: 500 13px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- tipografia de apoio ---------------------------------------- */
+
+.cor-eyebrow {
+  margin: 0;
+  color: var(--pcr-azul-claro);
+  font: 700 11px/1.4 var(--font-sans);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.cor-label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--text-2);
+  font: 600 13px/1.3 var(--font-sans);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- cartões ------------------------------------------------------ */
+
+.cor-card {
+  position: relative;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 140px), var(--surface);
+}
+
+/* filete superior em degradê, como uma luz de status do painel */
+.cor-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 24px;
+  width: 88px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--grad-azul);
+}
+
+/* etiqueta numerada do painel: mini-aba inclinada */
+.cor-tag {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 26px;
+  padding: 0 10px;
+  color: #fff;
+  font: 700 12px/1 var(--font-mono);
+}
+
+.cor-tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: var(--grad-azul-texto);
+  transform: skewX(-18deg);
+}
+
+/* ---------- leituras (KPIs de sala de operações) ------------------------ */
+
+.cor-readouts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--line);
+}
+
+.cor-readout {
+  min-width: 0;
+  padding: 14px 18px 16px;
+  background: var(--surface);
+}
+
+.cor-readout dt {
+  color: var(--text-3);
+  font: 700 10.5px/1.3 var(--font-sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.cor-readout dd {
+  margin: 6px 0 0;
+  color: var(--text);
+  font: 700 28px/1.1 var(--font-sans);
+}
+
+.cor-readout dd small {
+  margin-left: 2px;
+  color: var(--text-3);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cor-readout dd.is-mono {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* medidor: trilha no mesmo tom da cor de preenchimento */
+.cor-meter {
+  height: 6px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(0, 138, 244, 0.18);
+}
+
+.cor-meter > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--grad-azul);
+  transition: width 0.4s ease;
+}
+
+/* ---------- formulários ---------------------------------------------- */
+
+.cor-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 500 16px/1.2 var(--font-sans);
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+.cor-input::placeholder {
+  color: var(--text-3);
+}
+
+@media (hover: hover) {
+  .cor-input:hover {
+    border-color: #3a5592;
+  }
+}
+
+.cor-input:focus {
+  outline: none;
+  border-color: var(--pcr-azul-claro);
+  background: var(--surface-3);
+  box-shadow: var(--focus-ring);
+}
+
+.cor-input[aria-invalid="true"] {
+  border-color: var(--erro);
+}
+
+/* ---------- botões -------------------------------------------------------- */
+
+.cor-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 600 15px/1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, filter 0.15s, transform 0.05s;
+}
+
+.cor-btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .cor-btn:hover {
+    border-color: var(--pcr-azul-claro);
+    background: var(--surface-3);
+  }
+
+  .cor-btn--ghost:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .cor-btn--primary:hover {
+    background: var(--grad-azul-texto);
+    filter: brightness(1.1);
+  }
+
+  .cor-btn--danger:hover {
+    border-color: rgba(255, 100, 100, 0.6);
+    background: rgba(255, 100, 100, 0.08);
+    color: var(--erro-texto);
+  }
+
+  .cor-seg button:hover {
+    color: var(--text);
+  }
+}
+
+.cor-btn:active {
+  transform: translateY(1px);
+}
+
+.cor-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cor-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.cor-btn--primary {
+  border: 0;
+  background: var(--grad-azul-texto);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px -12px rgba(0, 138, 244, 0.7);
+}
+
+/* destructive action: quiet until hovered, but never mistaken for a link */
+.cor-btn--danger {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text-2);
+}
+
+.cor-btn[disabled] {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+/* ---------- mensagens (ícone + texto, nunca só cor) ------------------------ */
+
+.cor-msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.cor-msg:empty {
+  display: none;
+}
+
+.cor-msg::before {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font: 800 11px/1 var(--font-sans);
+}
+
+.cor-msg--error {
+  color: var(--erro-texto);
+}
+
+.cor-msg--error::before {
+  content: "!";
+  background: var(--erro);
+  color: #1d0505;
+}
+
+.cor-msg--ok {
+  color: var(--text);
+}
+
+.cor-msg--ok::before {
+  content: "✓";
+  background: var(--ok);
+  color: #04210a;
+}
+
+.cor-msg--info::before {
+  content: "i";
+  background: var(--pcr-azul-claro);
+  color: #00172b;
+  font-family: var(--font-mono);
+}
+
+/* ---------- controle segmentado ------------------------------------------ */
+
+.cor-seg {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.cor-seg button {
+  appearance: none;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 13px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.cor-seg button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* ---------- dezena em destaque -------------------------------------------- */
+
+.cor-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--grad-laranja);
+  color: var(--on-laranja);
+  font: 800 19px/1 var(--font-mono);
+}
+
+.cor-chip--sm {
+  min-width: 34px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
