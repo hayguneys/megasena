@@ -19,6 +19,7 @@ mod config;
 mod db;
 mod history;
 mod routes;
+mod sheets;
 mod timeutil;
 mod validate;
 
@@ -33,6 +34,8 @@ pub struct AppState {
     pub cfg: config::Config,
     pub db: Arc<db::Db>,
     pub stats: RwLock<Arc<history::Stats>>,
+    /// Google Sheets mirror (no-op unless SHEETS_URL/SHEETS_TOKEN are set).
+    pub sheets: sheets::Mirror,
 }
 
 pub type Shared = Arc<AppState>;
@@ -112,12 +115,24 @@ async fn run(cfg: config::Config) -> Result<(), String> {
         );
     }
 
+    log!(
+        "INFO",
+        "planilha Google: {}",
+        if cfg.sheets.is_some() {
+            "ligada (SHEETS_URL)"
+        } else {
+            "desligada"
+        }
+    );
+
     let state: Shared = Arc::new(AppState {
+        sheets: sheets::Mirror::new(cfg.sheets.is_some()),
         cfg,
         db: Arc::new(db),
         stats: RwLock::new(Arc::new(stats)),
     });
     history::spawn_refresher(state.clone());
+    sheets::spawn(state.clone());
 
     let addr = SocketAddr::from(([0, 0, 0, 0], state.cfg.port));
     let listener = tokio::net::TcpListener::bind(addr)

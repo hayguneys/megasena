@@ -344,6 +344,40 @@
   margin-top: 1px;
 }
 
+/* contact line at the bottom of the form card (shown in both form and success states) */
+.contato {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.contato svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--verde-claro);
+}
+
+.contato a,
+.page-footer a {
+  color: var(--verde-claro);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .contato a:hover,
+  .page-footer a:hover {
+    text-decoration: underline;
+  }
+}
+
 /* visually hidden honeypot field */
 .hp {
   position: absolute !important;
@@ -431,7 +465,7 @@
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -725,10 +759,6 @@
 @media (max-width: 760px) {
   .ui-readouts,
   .ui-readouts--3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

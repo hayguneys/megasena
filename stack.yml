@@ -42,8 +42,14 @@ services:
       CAIXA_SYNC_HOURS: "6"
       # Proxy de saída, se a rede exigir:
       # HTTPS_PROXY: "http://endereco-do-proxy:3128"
+      # Cópia das participações numa planilha Google (apps-script/Code.gs).
+      # Para ligar: descomente as duas linhas abaixo e o segredo
+      # megasena_planilha_token (aqui e no fim do arquivo).
+      # SHEETS_URL: "https://script.google.com/macros/s/<id-da-implantacao>/exec"
+      # SHEETS_TOKEN_FILE: /run/secrets/megasena_planilha_token
     secrets:
       - megasena_admin_senha
+      # - megasena_planilha_token
     volumes:
       - megasena-dados:/data
     networks:
@@ -90,3 +96,5 @@ volumes:
 secrets:
   megasena_admin_senha:
     external: true
+  # megasena_planilha_token:
+  #   external: true

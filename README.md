@@ -35,6 +35,17 @@ As participações ficam em `$DATA_DIR/megasena.db` (no Swarm, volume `megasena-
 dá para ver quem escolheu cada dezena, excluir participações e **baixar a planilha (CSV)**.
 Nomes e celulares não aparecem na página pública nem nos logs.
 
+**Cópia numa planilha Google (opcional).** A cada inscrição ou exclusão o app envia a lista
+completa para um Apps Script, que reescreve a aba "Participações". O SQLite continua sendo a
+fonte; se o Google falhar, o app tenta de novo e a página não é afetada. Para instalar:
+
+1. Cole [apps-script/Code.gs](apps-script/Code.gs) no editor do Apps Script e preencha `SHEET_ID`.
+2. Execute a função `configurar` e copie o token que aparece no registro de execução.
+3. Implantar → Nova implantação → App da Web (executar como: você; acesso: qualquer pessoa).
+4. Defina `SHEETS_URL` (o URL `/exec`) e `SHEETS_TOKEN` no app (no Swarm, veja [stack.yml](stack.yml)).
+
+Edições feitas à mão nessa aba são substituídas na próxima sincronização; use outra aba para anotações.
+
 ## Configuração
 
 | Variável | Padrão | Para quê |
@@ -46,6 +57,7 @@ Nomes e celulares não aparecem na página pública nem nos logs.
 | `BOLAO_GROUP` | `Bolão da equipe` | Texto da primeira aba do cabeçalho |
 | `DATA_DIR` | `/data` na imagem | Pasta do banco |
 | `CAIXA_SYNC` | `true` | Buscar concursos novos na Caixa (`HTTPS_PROXY` se precisar) |
+| `SHEETS_URL` + `SHEETS_TOKEN` / `SHEETS_TOKEN_FILE` | — | Cópia na planilha Google (desligada sem os dois) |
 
 O tema visual (verde da Mega-Sena com destaque dourado) fica todo em
 [static/theme/megasena.css](static/theme/megasena.css).

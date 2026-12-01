@@ -227,6 +227,7 @@ async fn api_create_entry(
                 entry.id,
                 entry.numbers.len()
             );
+            state.sheets.changed();
             let public = public_state(&state).await?;
             let body = json!({
                 "ok": true,

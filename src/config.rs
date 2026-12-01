@@ -27,6 +27,15 @@ pub struct Config {
     pub deadline_at: String,
     /// `deadline_at` as Unix seconds.
     pub deadline_ts: i64,
+    /// Google Sheets mirror: the Apps Script web-app URL ending in `/exec`
+    /// (`SHEETS_URL`) and its token (`SHEETS_TOKEN` or `SHEETS_TOKEN_FILE`).
+    /// Both must be set to turn the mirror on.
+    pub sheets: Option<SheetsConfig>,
+}
+
+pub struct SheetsConfig {
+    pub url: String,
+    pub token: String,
 }
 
 const DEFAULT_DEADLINE: &str = "2026-12-20T23:59:59-03:00";
@@ -65,6 +74,7 @@ impl Config {
             draw_at,
             deadline_at,
             deadline_ts,
+            sheets: sheets_config(),
         }
     }
 
@@ -94,6 +104,44 @@ fn flag(name: &str, default: bool) -> bool {
         Some("1" | "true" | "yes" | "sim" | "on") => true,
         Some("0" | "false" | "no" | "nao" | "não" | "off") => false,
         _ => default,
+    }
+}
+
+fn sheets_config() -> Option<SheetsConfig> {
+    match (var("SHEETS_URL"), secret("SHEETS_TOKEN")) {
+        (Some(url), Some(token)) if url.starts_with("https://") => {
+            Some(SheetsConfig { url, token })
+        }
+        // Plain http only makes sense for a local test double.
+        (Some(url), Some(token)) if url.starts_with("http://") => {
+            log!(
+                "WARN",
+                "SHEETS_URL sem https: o token trafega aberto (use só em testes)"
+            );
+            Some(SheetsConfig { url, token })
+        }
+        (Some(_), Some(_)) => {
+            log!(
+                "WARN",
+                "SHEETS_URL precisa começar com https://; planilha desligada"
+            );
+            None
+        }
+        (Some(_), None) => {
+            log!(
+                "WARN",
+                "SHEETS_URL definido sem SHEETS_TOKEN; planilha desligada"
+            );
+            None
+        }
+        (None, Some(_)) => {
+            log!(
+                "WARN",
+                "SHEETS_TOKEN definido sem SHEETS_URL; planilha desligada"
+            );
+            None
+        }
+        (None, None) => None,
     }
 }
 

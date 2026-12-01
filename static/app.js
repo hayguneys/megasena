@@ -827,8 +827,6 @@
     const tiles = [
       ['Mais sorteada', joinPt(withCount(max)), `${nf.format(max)} vezes`],
       ['Menos sorteada', joinPt(withCount(min)), `${nf.format(min)} vezes`],
-      ['Média por dezena', pf.format(history.mean), 'vezes no período'],
-      ['Concursos', nf.format(history.draws), `${brDate(history.firstDate)} a ${brDate(history.lastDate)}`],
     ];
     const box = $('#tiles');
     box.textContent = '';
@@ -843,7 +841,7 @@
       });
       box.appendChild(tile);
     }
-    $('#hist-sub').textContent = `Últimos ${history.years} anos · ${nf.format(history.draws)} concursos`;
+    $('#hist-sub').textContent = `Últimos ${history.years} anos`;
     $('#legenda-media').textContent = `Média esperada: ${pf.format(history.mean)} vezes por dezena`;
     $('#fonte').textContent =
       `Fonte: resultados oficiais da Caixa Econômica Federal, concursos ${history.firstContest} a ${history.lastContest} ` +

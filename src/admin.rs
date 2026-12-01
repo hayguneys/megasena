@@ -138,6 +138,7 @@ async fn list(State(state): State<Shared>) -> Result<Response, ApiError> {
 async fn remove(State(state): State<Shared>, Path(id): Path<i64>) -> Result<Response, ApiError> {
     if run_db(&state.db, move |db| db.delete_entry(id)).await? {
         log!("INFO", "participação #{id} excluída pela organização");
+        state.sheets.changed();
         Ok(StatusCode::NO_CONTENT.into_response())
     } else {
         Err(ApiError::new(
@@ -165,25 +166,45 @@ async fn export_csv(State(state): State<Shared>) -> Result<Response, ApiError> {
         .into_response())
 }
 
+/// Columns of the exported dataset, shared by the CSV and the Google Sheet.
+pub const EXPORT_HEADER: [&str; 12] = [
+    "id",
+    "nome",
+    "celular",
+    "quantidade",
+    "dezenas",
+    "dezena_1",
+    "dezena_2",
+    "dezena_3",
+    "dezena_4",
+    "dezena_5",
+    "dezena_6",
+    "registrado_em",
+];
+
+/// One participation as display text, in `EXPORT_HEADER` order.
+pub fn export_row(e: &Entry) -> Vec<String> {
+    let nums: Vec<String> = e.numbers.iter().map(|n| format!("{n:02}")).collect();
+    let mut cols = vec![
+        e.id.to_string(),
+        e.name.clone(),
+        validate::format_phone(&e.phone),
+        e.numbers.len().to_string(),
+        nums.join(" "),
+    ];
+    for i in 0..validate::MAX_PICKS {
+        cols.push(nums.get(i).cloned().unwrap_or_default());
+    }
+    cols.push(timeutil::format_br(e.created_at));
+    cols
+}
+
 /// `;`-separated with a UTF-8 BOM so Excel in pt-BR opens it correctly
 /// (accents included) with a double click.
 fn build_csv(entries: &[Entry]) -> String {
-    let mut out = String::from(
-        "\u{FEFF}id;nome;celular;quantidade;dezenas;dezena_1;dezena_2;dezena_3;dezena_4;dezena_5;dezena_6;registrado_em\r\n",
-    );
+    let mut out = format!("\u{FEFF}{}\r\n", EXPORT_HEADER.join(";"));
     for e in entries {
-        let nums: Vec<String> = e.numbers.iter().map(|n| format!("{n:02}")).collect();
-        let mut cols = vec![
-            e.id.to_string(),
-            csv_field(&e.name),
-            validate::format_phone(&e.phone),
-            e.numbers.len().to_string(),
-            nums.join(" "),
-        ];
-        for i in 0..validate::MAX_PICKS {
-            cols.push(nums.get(i).cloned().unwrap_or_default());
-        }
-        cols.push(timeutil::format_br(e.created_at));
+        let cols: Vec<String> = export_row(e).iter().map(|c| csv_field(c)).collect();
         out.push_str(&cols.join(";"));
         out.push_str("\r\n");
     }
