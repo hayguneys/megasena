@@ -47,5 +47,5 @@ Nomes e celulares não aparecem na página pública nem nos logs.
 | `DATA_DIR` | `/data` na imagem | Pasta do banco |
 | `CAIXA_SYNC` | `true` | Buscar concursos novos na Caixa (`HTTPS_PROXY` se precisar) |
 
-O tema visual (paleta do Manual de Marca 2021 da Prefeitura do Recife) fica todo em
-[static/theme/recife.css](static/theme/recife.css).
+O tema visual (verde da Mega-Sena com destaque dourado) fica todo em
+[static/theme/megasena.css](static/theme/megasena.css).

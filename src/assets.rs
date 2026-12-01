@@ -21,7 +21,7 @@ macro_rules! asset {
 }
 
 static ASSETS: &[Asset] = &[
-    asset!("theme/recife.css", "text/css; charset=utf-8"),
+    asset!("theme/megasena.css", "text/css; charset=utf-8"),
     asset!("app.css", "text/css; charset=utf-8"),
     asset!("app.js", "text/javascript; charset=utf-8"),
     asset!("admin.js", "text/javascript; charset=utf-8"),

@@ -1,5 +1,5 @@
 /* Layout and components of the bolão pages. Colors, fonts and the shared
-   components come from theme/recife.css. */
+   components come from theme/megasena.css. */
 
 .skip-link {
   position: absolute;
@@ -38,7 +38,7 @@
 
 .hero h1 em {
   font-style: normal;
-  background: var(--grad-laranja);
+  background: var(--grad-ouro);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -49,6 +49,22 @@
   margin: 14px 0 0;
   color: var(--text-2);
   font-size: 17px;
+}
+
+/* title on the left, four-leaf clover filling the space on the right */
+.hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.hero__trevo {
+  flex: none;
+  width: clamp(124px, 13vw, 172px);
+  height: auto;
+  margin-right: clamp(0px, 5vw, 72px);
+  filter: drop-shadow(0 16px 36px rgba(32, 152, 105, 0.4));
 }
 
 /* ---------- two panels ------------------------------------------------------ */
@@ -143,7 +159,7 @@
   border-radius: 14px;
   background: var(--surface-2);
   color: var(--text);
-  caret-color: var(--pcr-azul-claro);
+  caret-color: var(--verde-claro);
   text-align: center;
   font: 700 clamp(23px, 6vw, 30px)/1 var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -157,11 +173,11 @@
 
 @media (hover: hover) {
   .otp-box:hover {
-    border-color: #3a5592;
+    border-color: var(--line-hover);
   }
 
   .vol-cell:hover {
-    border-color: var(--pcr-azul-claro);
+    border-color: var(--verde-claro);
     background: var(--surface-3);
   }
 
@@ -172,18 +188,18 @@
 
 .otp-box:focus {
   outline: none;
-  border-color: var(--pcr-azul-claro);
+  border-color: var(--verde-claro);
   background: var(--surface-3);
   box-shadow: var(--focus-ring);
 }
 
 .otp-box.is-filled {
-  border-color: rgba(233, 78, 27, 0.7);
-  box-shadow: inset 0 -4px 0 var(--pcr-laranja);
+  border-color: rgba(208, 143, 30, 0.7);
+  box-shadow: inset 0 -4px 0 var(--ouro);
 }
 
 .otp-box.is-filled:focus {
-  box-shadow: inset 0 -4px 0 var(--pcr-laranja), var(--focus-ring);
+  box-shadow: inset 0 -4px 0 var(--ouro), var(--focus-ring);
 }
 
 .otp-box.is-invalid {
@@ -250,7 +266,7 @@
 }
 
 .sw-sua {
-  background: var(--grad-laranja);
+  background: var(--grad-ouro);
 }
 
 .sw-barra {
@@ -291,8 +307,8 @@
 
 .vol-cell.is-mine {
   border-color: transparent;
-  background: var(--grad-laranja);
-  color: var(--on-laranja);
+  background: var(--grad-ouro);
+  color: var(--on-ouro);
   font-weight: 800;
 }
 
@@ -349,7 +365,7 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(66, 218, 46, 0.14);
+  background: rgba(61, 220, 151, 0.14);
   color: var(--ok);
   font: 800 26px/1 var(--font-sans);
 }
@@ -391,14 +407,14 @@
   margin-bottom: 20px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(0, 138, 244, 0.18);
+  background: rgba(32, 152, 105, 0.18);
 }
 
 .success__timer span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--grad-azul);
+  background: var(--grad-verde);
   transform-origin: left center;
 }
 
@@ -678,7 +694,7 @@
 }
 
 .adm-cell.has-picks {
-  border-color: rgba(233, 78, 27, 0.55);
+  border-color: rgba(208, 143, 30, 0.55);
 }
 
 .adm-cell.has-picks span {
@@ -725,6 +741,10 @@
 @media (max-width: 560px) {
   .page {
     padding: 0 16px 40px;
+  }
+
+  .hero__trevo {
+    display: none;
   }
 
   .hero {

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#050b1c">
+  <meta name="theme-color" content="#03120c">
   <meta name="description" content="Escolha suas dezenas para o bolão da Mega da Virada {{ANO}}.">
   <title>Bolão Mega da Virada {{ANO}}</title>
   <link rel="icon" type="image/svg+xml" href="static/favicon.svg?v={{V}}">
   <link rel="preload" href="static/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="static/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/theme/recife.css?v={{V}}">
+  <link rel="stylesheet" href="static/theme/megasena.css?v={{V}}">
   <link rel="stylesheet" href="static/app.css?v={{V}}">
   <script src="static/vendor/chart.umd.js?v={{V}}" defer></script>
   <script src="static/app.js?v={{V}}" defer></script>
@@ -21,7 +21,7 @@
   <header class="ui-topbar">
     <div class="ui-tabs">
       <span class="ui-tab ui-tab--verde">{{GRUPO}}</span>
-      <span class="ui-tab ui-tab--laranja">Mega da Virada {{ANO}}</span>
+      <span class="ui-tab ui-tab--ouro">Mega da Virada {{ANO}}</span>
       <span class="ui-tab ui-tab--outline">Escolha de dezenas</span>
     </div>
     <div class="ui-topbar__status">
@@ -34,10 +34,29 @@
 
   <main class="page">
     <section class="hero" aria-labelledby="titulo">
-      <div>
-        <p class="ui-eyebrow" id="sorteio-quando">Sorteio em 31 de dezembro de {{ANO}}</p>
-        <h1 id="titulo">Escolha suas dezenas <em>da sorte</em></h1>
-        <p class="hero__lead">Cada pessoa escolhe até 6 dezenas diferentes, de 01 a 60. Pode repetir as dezenas de outras pessoas: cada um monta o próprio jogo.</p>
+      <div class="hero__top">
+        <div>
+          <p class="ui-eyebrow" id="sorteio-quando">Sorteio em 31 de dezembro de {{ANO}}</p>
+          <h1 id="titulo">Escolha suas dezenas <em>da sorte</em></h1>
+          <p class="hero__lead">Cada pessoa escolhe até 6 dezenas diferentes, de 01 a 60. Pode repetir as dezenas de outras pessoas: cada um monta o próprio jogo.</p>
+        </div>
+        <!-- Trevo de quatro folhas: cada folha é um coração com a ponta no centro -->
+        <svg class="hero__trevo" viewBox="-66 -66 132 132" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="trevo-claro" gradientUnits="userSpaceOnUse" x1="-63" y1="-63" x2="63" y2="63">
+              <stop offset="0" stop-color="#f4fff9"/>
+              <stop offset="1" stop-color="#b9ecd2"/>
+            </linearGradient>
+            <linearGradient id="trevo-verde" gradientUnits="userSpaceOnUse" x1="-63" y1="-63" x2="63" y2="63">
+              <stop offset="0" stop-color="#3ddc97"/>
+              <stop offset="1" stop-color="#209869"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#trevo-claro)" d="M-3 -3H-43A20 20 0 0 1 -43 -43A20 20 0 0 1 -3 -43Z"/>
+          <path fill="url(#trevo-verde)" d="M3 -3V-43A20 20 0 0 1 43 -43A20 20 0 0 1 43 -3Z"/>
+          <path fill="url(#trevo-verde)" d="M-3 3V43A20 20 0 0 1 -43 43A20 20 0 0 1 -43 3Z"/>
+          <path fill="url(#trevo-claro)" d="M3 3H43A20 20 0 0 1 43 43A20 20 0 0 1 3 43Z"/>
+        </svg>
       </div>
       <dl class="ui-readouts" aria-label="Situação do bolão">
         <div class="ui-readout">
