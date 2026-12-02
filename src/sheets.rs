@@ -191,6 +191,7 @@ mod tests {
                 name: "Ana Teste".into(),
                 phone: "81912340001".into(),
                 numbers: vec![5, 12, 33],
+                cotas: 2,
                 created_at: 1_764_590_000,
             },
             Entry {
@@ -198,13 +199,14 @@ mod tests {
                 name: "Bia".into(),
                 phone: "81912340002".into(),
                 numbers: vec![1, 2, 3, 4, 5, 60],
+                cotas: 1,
                 created_at: 1_764_590_060,
             },
         ];
         let p = payload("segredo", &entries, 1_764_590_100);
         assert_eq!(p["token"], "segredo");
         assert_eq!(p["action"], "replace_all");
-        assert_eq!(p["header"].as_array().unwrap().len(), 12);
+        assert_eq!(p["header"].as_array().unwrap().len(), 14);
         let rows = p["rows"].as_array().unwrap();
         assert_eq!(rows.len(), 2);
         let first: Vec<&str> = rows[0]
@@ -214,11 +216,13 @@ mod tests {
             .map(|v| v.as_str().unwrap())
             .collect();
         assert_eq!(
-            &first[..11],
+            &first[..13],
             [
                 "1",
                 "Ana Teste",
                 "(81) 91234-0001",
+                "2",
+                "R$ 100,00",
                 "3",
                 "05 12 33",
                 "05",
@@ -229,7 +233,7 @@ mod tests {
                 ""
             ]
         );
-        assert_eq!(rows[1][10], "60");
+        assert_eq!(rows[1][12], "60");
     }
 
     #[test]

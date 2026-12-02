@@ -111,6 +111,8 @@ struct AdminEntry {
     phone: String,
     phone_display: String,
     numbers: Vec<u8>,
+    cotas: u8,
+    total_display: String,
     created_at: i64,
     created_display: String,
 }
@@ -121,6 +123,8 @@ impl From<Entry> for AdminEntry {
             id: e.id,
             phone_display: validate::format_phone(&e.phone),
             created_display: timeutil::format_br(e.created_at),
+            total_display: validate::format_brl_cotas(e.cotas),
+            cotas: e.cotas,
             name: e.name,
             phone: e.phone,
             numbers: e.numbers,
@@ -167,10 +171,12 @@ async fn export_csv(State(state): State<Shared>) -> Result<Response, ApiError> {
 }
 
 /// Columns of the exported dataset, shared by the CSV and the Google Sheet.
-pub const EXPORT_HEADER: [&str; 12] = [
+pub const EXPORT_HEADER: [&str; 14] = [
     "id",
     "nome",
     "celular",
+    "cotas",
+    "valor",
     "quantidade",
     "dezenas",
     "dezena_1",
@@ -189,6 +195,8 @@ pub fn export_row(e: &Entry) -> Vec<String> {
         e.id.to_string(),
         e.name.clone(),
         validate::format_phone(&e.phone),
+        e.cotas.to_string(),
+        validate::format_brl_cotas(e.cotas),
         e.numbers.len().to_string(),
         nums.join(" "),
     ];
@@ -271,6 +279,7 @@ mod tests {
                 name: "Ana Souza".into(),
                 phone: "81999998888".into(),
                 numbers: vec![5, 12, 33],
+                cotas: 2,
                 created_at: 0,
             },
             Entry {
@@ -278,6 +287,7 @@ mod tests {
                 name: "Zé \"do; Bolão\"".into(),
                 phone: "11987654321".into(),
                 numbers: vec![60],
+                cotas: 0,
                 created_at: 0,
             },
         ];
@@ -286,8 +296,9 @@ mod tests {
         assert_eq!(lines.len(), 3);
         assert_eq!(
             lines[1],
-            "1;Ana Souza;(81) 99999-8888;3;05 12 33;05;12;33;;;;31/12/1969 21:00"
+            "1;Ana Souza;(81) 99999-8888;2;R$ 100,00;3;05 12 33;05;12;33;;;;31/12/1969 21:00"
         );
-        assert!(lines[2].starts_with("2;\"Zé \"\"do; Bolão\"\"\";(11) 98765-4321;1;60;60;;;;;;"));
+        assert!(lines[2]
+            .starts_with("2;\"Zé \"\"do; Bolão\"\"\";(11) 98765-4321;0;R$ 0,00;1;60;60;;;;;;"));
     }
 }

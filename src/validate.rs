@@ -1,8 +1,12 @@
-//! Input rules for an entry: name, Brazilian mobile number and up to six
+//! Input rules for an entry: name, Brazilian mobile number, share count and up to six
 //! distinct numbers from 01 to 60. Messages are user-facing (pt-BR).
 
 pub const MAX_NUMBER: u8 = 60;
 pub const MAX_PICKS: usize = 6;
+/// Shares ("cotas") a person may take, from 0 up to this.
+pub const MAX_COTAS: u8 = 100;
+/// Price of one share, in centavos (R$ 50,00).
+pub const COTA_CENTS: u32 = 5_000;
 const MAX_NAME_CHARS: usize = 60;
 
 /// Area codes (DDD) currently in use in Brazil.
@@ -99,6 +103,31 @@ pub fn format_phone(digits: &str) -> String {
     }
 }
 
+/// The share count picked in the dropdown: required, 0 to `MAX_COTAS`.
+pub fn normalize_cotas(raw: Option<i64>) -> Result<u8, FieldError> {
+    let Some(n) = raw else {
+        return Err(err("cotas", "Escolha quantas cotas você vai querer."));
+    };
+    u8::try_from(n)
+        .ok()
+        .filter(|&c| c <= MAX_COTAS)
+        .ok_or_else(|| err("cotas", format!("As cotas vão de 0 a {MAX_COTAS}.")))
+}
+
+/// Amount due for `cotas` shares: 3 → "R$ 150,00", 100 → "R$ 5.000,00".
+pub fn format_brl_cotas(cotas: u8) -> String {
+    let cents = u32::from(cotas) * COTA_CENTS;
+    let reais = (cents / 100).to_string();
+    let mut grouped = String::new();
+    for (i, ch) in reais.chars().enumerate() {
+        if i > 0 && (reais.len() - i).is_multiple_of(3) {
+            grouped.push('.');
+        }
+        grouped.push(ch);
+    }
+    format!("R$ {grouped},{:02}", cents % 100)
+}
+
 /// 1 to 6 distinct numbers in 1..=60, returned sorted.
 pub fn normalize_numbers(raw: &[i64]) -> Result<Vec<u8>, FieldError> {
     if raw.is_empty() {
@@ -173,6 +202,22 @@ mod tests {
     fn phone_format() {
         assert_eq!(format_phone("81999998888"), "(81) 99999-8888");
         assert_eq!(format_phone("123"), "123");
+    }
+
+    #[test]
+    fn cotas() {
+        assert_eq!(normalize_cotas(Some(0)).unwrap(), 0);
+        assert_eq!(normalize_cotas(Some(3)).unwrap(), 3);
+        assert_eq!(normalize_cotas(Some(100)).unwrap(), 100);
+        assert_eq!(normalize_cotas(None).unwrap_err().field, "cotas");
+        assert!(normalize_cotas(Some(101)).is_err());
+        assert!(normalize_cotas(Some(-1)).is_err());
+        assert!(normalize_cotas(Some(300)).is_err());
+        assert_eq!(format_brl_cotas(0), "R$ 0,00");
+        assert_eq!(format_brl_cotas(1), "R$ 50,00");
+        assert_eq!(format_brl_cotas(3), "R$ 150,00");
+        assert_eq!(format_brl_cotas(20), "R$ 1.000,00");
+        assert_eq!(format_brl_cotas(100), "R$ 5.000,00");
     }
 
     #[test]

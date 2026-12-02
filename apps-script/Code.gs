@@ -29,7 +29,7 @@
 const SHEET_ID = '';
 const ABA = 'Participações';
 const CABECALHO = [
-  'id', 'nome', 'celular', 'quantidade', 'dezenas',
+  'id', 'nome', 'celular', 'cotas', 'valor', 'quantidade', 'dezenas',
   'dezena_1', 'dezena_2', 'dezena_3', 'dezena_4', 'dezena_5', 'dezena_6',
   'registrado_em',
 ];

@@ -106,6 +106,19 @@
             <p class="ui-msg" id="celular-msg" aria-live="polite"></p>
           </div>
 
+          <div class="field cotas-field">
+            <label class="ui-label" for="cotas">Quantas cotas você vai querer?</label>
+            <div class="cotas">
+              <select class="cotas-box" id="cotas" name="cotas" required aria-describedby="cotas-conta cotas-msg">
+                <option value="" selected></option>
+              </select>
+              <span class="cotas-x" aria-hidden="true">×</span>
+              <span class="cotas-preco"><b id="cotas-preco">R$ 50,00</b> por cota</span>
+              <span class="cotas-total" id="cotas-conta" aria-live="polite"></span>
+            </div>
+            <p class="ui-msg" id="cotas-msg" aria-live="polite"></p>
+          </div>
+
           <fieldset class="otp-field" aria-describedby="otp-help otp-msg">
             <legend class="ui-label otp-legend"><span>Suas dezenas</span><span class="otp-count" id="otp-count">0 de 6</span></legend>
             <div class="otp" id="otp">
@@ -158,6 +171,7 @@
           <h3>Dezenas registradas!</h3>
           <p id="sucesso-texto"></p>
           <div class="success__chips" id="sucesso-dezenas"></div>
+          <p class="success__cotas" id="sucesso-cotas"></p>
           <p class="success__note">Tire um print para guardar. A organização entra em contato pelo celular informado.</p>
           <p class="success__return" id="sucesso-volta"></p>
           <div class="success__timer" aria-hidden="true"><span id="sucesso-barra"></span></div>

@@ -45,6 +45,9 @@
   const submitBtn = $('#btn-enviar');
   const submitText = $('#btn-enviar-texto');
   const success = $('#sucesso');
+  const cotasSel = $('#cotas');
+  const cotasMsg = $('#cotas-msg');
+  const cotasConta = $('#cotas-conta');
 
   function setMsg(el, text, kind) {
     el.textContent = text || '';
@@ -56,6 +59,40 @@
     setMsg(msgEl, text, 'error');
     input.setAttribute('aria-invalid', text ? 'true' : 'false');
   }
+
+  // ------------------------------------------------------- shares (cotas)
+  const COTA_CENTS = cfg.cotaCents || 5000;
+  const brl = (cents) =>
+    (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\s/u, ' ');
+
+  for (let n = 0; n <= (cfg.maxCotas ?? 100); n += 1) {
+    const o = document.createElement('option');
+    o.value = String(n);
+    o.textContent = String(n);
+    cotasSel.appendChild(o);
+  }
+  $('#cotas-preco').textContent = brl(COTA_CENTS);
+
+  function selectedCotas() {
+    return cotasSel.value === '' ? null : Number(cotasSel.value);
+  }
+
+  function renderCotas() {
+    const n = selectedCotas();
+    cotasSel.classList.toggle('is-filled', n !== null);
+    cotasConta.textContent = n === null ? '' : `= ${brl(n * COTA_CENTS)}`;
+  }
+
+  function validateCotas() {
+    const n = selectedCotas();
+    fieldError(cotasSel, cotasMsg, n === null ? 'Escolha quantas cotas você vai querer.' : '');
+    return n;
+  }
+
+  cotasSel.addEventListener('change', () => {
+    renderCotas();
+    validateCotas();
+  });
 
   // ------------------------------------------------- OTP-style number boxes
   // A box holds '', one digit (still typing) or two digits.
@@ -478,6 +515,7 @@
 
     const name = validateName();
     const phone = validatePhone();
+    const cotas = validateCotas();
     let numbersOk = !infos.some((i) => isError(i.status));
     if (numbersOk && picks.length === 0) {
       setMsg(otpMsg, 'Escolha pelo menos uma dezena.', 'error');
@@ -486,6 +524,7 @@
     }
     if (!name) return nameInput.focus();
     if (!phone) return phoneInput.focus();
+    if (cotas === null) return cotasSel.focus();
     if (!numbersOk) {
       const bad = infos.findIndex((i) => isError(i.status));
       return focusBox(bad >= 0 ? bad : 0);
@@ -498,13 +537,13 @@
       const r = await fetch('api/entries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name, phone, numbers: picks, hp: $('#hp-campo').value }),
+        body: JSON.stringify({ name, phone, cotas, numbers: picks, hp: $('#hp-campo').value }),
       });
       const data = await r.json().catch(() => ({}));
       if (r.status === 201) {
         boxes.forEach((b) => (b.value = ''));
         if (data.state) applyState(data.state);
-        showSuccess(data.entry || { name, numbers: picks });
+        showSuccess(data.entry || { name, numbers: picks, cotas });
         return;
       }
       if (data.state) applyState(data.state);
@@ -512,6 +551,9 @@
       else if (data.field === 'phone') {
         fieldError(phoneInput, phoneMsg, data.error);
         phoneInput.focus();
+      } else if (data.field === 'cotas') {
+        fieldError(cotasSel, cotasMsg, data.error);
+        cotasSel.focus();
       } else if (data.field === 'numbers') {
         render();
         setMsg(otpMsg, data.error, 'error');
@@ -541,6 +583,10 @@
       s.textContent = pad(n);
       chips.appendChild(s);
     }
+    const c = Number(entry.cotas);
+    $('#sucesso-cotas').textContent = Number.isInteger(c)
+      ? `${c} ${c === 1 ? 'cota' : 'cotas'} × ${brl(COTA_CENTS)} = ${brl(c * COTA_CENTS)}`
+      : '';
     form.hidden = true;
     success.hidden = false;
     success.focus();
@@ -580,8 +626,9 @@
     stopReturnCountdown();
     form.reset();
     boxes.forEach((b) => (b.value = ''));
-    [nameInput, phoneInput].forEach((i) => i.setAttribute('aria-invalid', 'false'));
-    [nameMsg, phoneMsg, otpMsg, formMsg].forEach((m) => setMsg(m, ''));
+    [nameInput, phoneInput, cotasSel].forEach((i) => i.setAttribute('aria-invalid', 'false'));
+    [nameMsg, phoneMsg, cotasMsg, otpMsg, formMsg].forEach((m) => setMsg(m, ''));
+    renderCotas();
     success.hidden = true;
     form.hidden = false;
     render();

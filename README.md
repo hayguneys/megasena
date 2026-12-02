@@ -5,6 +5,7 @@ histograma das dezenas mais sorteadas nos últimos 20 anos e o das dezenas escol
 Servidor em Rust (axum + SQLite); HTML, CSS e JS puros com Chart.js, tudo embutido num binário.
 
 - Dezenas de 01 a 60, sem repetir no mesmo jogo; pessoas diferentes podem escolher as mesmas.
+- Cada pessoa escolhe de 0 a 100 cotas de R$ 50,00; a página mostra o total na hora.
 - Uma participação por celular. Inscrições até `DEADLINE_AT` (padrão: 20/12/2026, 23h59).
 - Histórico oficial da Caixa (concursos 780 a 3092) em `data/`, atualizado sozinho a cada 6 h.
 
@@ -32,7 +33,8 @@ a organização entra em `/megasena/admin` (usuário `organizacao`). Uma réplic
 ## Dados
 
 As participações ficam em `$DATA_DIR/megasena.db` (no Swarm, volume `megasena-dados`). Em `/admin`
-dá para ver quem escolheu cada dezena, excluir participações e **baixar a planilha (CSV)**.
+dá para ver as cotas e o total a receber, quem escolheu cada dezena, excluir participações e
+**baixar a planilha (CSV)**.
 Nomes e celulares não aparecem na página pública nem nos logs.
 
 **Cópia numa planilha Google (opcional).** A cada inscrição ou exclusão o app envia a lista

@@ -6,6 +6,9 @@
   const pad = (n) => String(n).padStart(2, '0');
   const firstName = (name) => name.split(' ')[0];
   const MAX_N = 60;
+  const COTA_CENTS = 5000; // R$ 50,00, the same as validate::COTA_CENTS
+  const brl = (cents) =>
+    (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\s/u, ' ');
   const msg = $('#adm-msg');
 
   function el(tag, cls, text) {
@@ -42,6 +45,9 @@
     );
 
     $('#adm-participantes').textContent = String(entries.length);
+    const cotas = entries.reduce((sum, e) => sum + (e.cotas || 0), 0);
+    $('#adm-cotas').textContent = String(cotas);
+    $('#adm-valor').textContent = ` · ${brl(cotas * COTA_CENTS)}`;
     $('#adm-dezenas').textContent = String(byNumber.size);
     const max = Math.max(0, ...[...byNumber.values()].map((names) => names.length));
     const top =
@@ -60,7 +66,7 @@
     if (!entries.length) {
       const tr = el('tr');
       const td = el('td', 'adm-empty', 'Ninguém se registrou ainda.');
-      td.colSpan = 6;
+      td.colSpan = 7;
       tr.appendChild(td);
       tbody.appendChild(tr);
     }
@@ -77,6 +83,10 @@
       wa.title = 'Abrir conversa no WhatsApp';
       phone.appendChild(wa);
       tr.appendChild(phone);
+
+      const cotasTd = el('td', 'num', String(e.cotas));
+      cotasTd.appendChild(el('small', 'adm-valor', ` · ${e.totalDisplay}`));
+      tr.appendChild(cotasTd);
 
       const nums = el('td');
       const chips = el('div', 'chips');
@@ -111,7 +121,7 @@
 
   async function remove(entry) {
     const nums = entry.numbers.map(pad).join(', ');
-    if (!window.confirm(`Excluir a participação de ${entry.name} (dezenas ${nums})?\nA pessoa poderá se registrar de novo.`)) return;
+    if (!window.confirm(`Excluir a participação de ${entry.name} (${entry.cotas} cota(s), dezenas ${nums})?\nA pessoa poderá se registrar de novo.`)) return;
     try {
       const r = await fetch(`admin/api/entries/${encodeURIComponent(entry.id)}`, { method: 'DELETE' });
       if (r.status !== 204) throw new Error(String(r.status));

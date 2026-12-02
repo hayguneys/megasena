@@ -54,7 +54,7 @@ pub fn router(state: Shared) -> Router {
 // Errors & helpers shared with the admin module
 // ---------------------------------------------------------------------------
 
-/// JSON error: `{"error": "...", "field": "name"|"phone"|"numbers"|null, ...}`.
+/// JSON error: `{"error": "...", "field": "name"|"phone"|"cotas"|"numbers"|null, ...}`.
 pub struct ApiError {
     status: StatusCode,
     body: Value,
@@ -152,6 +152,8 @@ async fn index(State(state): State<Shared>) -> Result<Response, ApiError> {
             "deadlineAt": state.cfg.deadline_at,
             "maxPicks": validate::MAX_PICKS,
             "maxNumber": validate::MAX_NUMBER,
+            "maxCotas": validate::MAX_COTAS,
+            "cotaCents": validate::COTA_CENTS,
         },
         "state": public,
         "history": &*state.stats(),
@@ -177,6 +179,9 @@ struct NewEntry {
     phone: String,
     #[serde(default)]
     numbers: Vec<i64>,
+    /// Required; `None` when the dropdown was left blank.
+    #[serde(default)]
+    cotas: Option<i64>,
     /// Honeypot: invisible to people, bots tend to fill it.
     #[serde(default)]
     hp: String,
@@ -212,10 +217,11 @@ async fn api_create_entry(
 
     let name = validate::normalize_name(&input.name)?;
     let phone = validate::normalize_phone(&input.phone)?;
+    let cotas = validate::normalize_cotas(input.cotas)?;
     let numbers = validate::normalize_numbers(&input.numbers)?;
 
     let outcome = run_db(&state.db, move |db| {
-        db.create_entry(&name, &phone, &numbers, now)
+        db.create_entry(&name, &phone, cotas, &numbers, now)
     })
     .await?;
     match outcome {
@@ -223,15 +229,21 @@ async fn api_create_entry(
             // No names or phones in the logs (LGPD): id and count are enough.
             log!(
                 "INFO",
-                "participação #{} registrada ({} dezena(s))",
+                "participação #{} registrada ({} dezena(s), {} cota(s))",
                 entry.id,
-                entry.numbers.len()
+                entry.numbers.len(),
+                entry.cotas
             );
             state.sheets.changed();
             let public = public_state(&state).await?;
             let body = json!({
                 "ok": true,
-                "entry": { "name": entry.name, "numbers": entry.numbers },
+                "entry": {
+                    "name": entry.name,
+                    "numbers": entry.numbers,
+                    "cotas": entry.cotas,
+                    "total": validate::format_brl_cotas(entry.cotas),
+                },
                 "state": public,
             });
             Ok((StatusCode::CREATED, Json(body)).into_response())

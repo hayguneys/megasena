@@ -142,6 +142,89 @@
   color: var(--ok);
 }
 
+/* Share count: a small square in the style of the number boxes, then "× R$ 50,00" */
+.field + .cotas-field {
+  margin-top: 24px;
+}
+
+.cotas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.cotas-box {
+  appearance: none;
+  width: 66px;
+  height: 58px;
+  padding: 0 14px 0 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  /* small chevron in the bottom-right corner so it reads as a dropdown */
+  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23739c88' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 6px;
+  color: var(--text);
+  text-align: center;
+  text-align-last: center;
+  font: 700 22px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+.cotas-box option {
+  background: var(--surface-2);
+  color: var(--text);
+  font: 500 16px var(--font-sans);
+}
+
+.cotas-box:focus {
+  outline: none;
+  border-color: var(--verde-claro);
+  background-color: var(--surface-3);
+  box-shadow: var(--focus-ring);
+}
+
+.cotas-box.is-filled {
+  border-color: rgba(208, 143, 30, 0.7);
+  box-shadow: inset 0 -4px 0 var(--ouro);
+}
+
+.cotas-box.is-filled:focus {
+  box-shadow: inset 0 -4px 0 var(--ouro), var(--focus-ring);
+}
+
+.cotas-box[aria-invalid="true"] {
+  border-color: var(--erro);
+  box-shadow: inset 0 -4px 0 var(--erro);
+}
+
+.cotas-x {
+  color: var(--text-3);
+  font: 600 22px/1 var(--font-sans);
+}
+
+.cotas-preco {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.cotas-preco b {
+  color: var(--text);
+  font: 700 18px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cotas-total {
+  color: var(--ouro-claro);
+  font: 700 18px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cotas-total:empty {
+  display: none;
+}
+
 /* Six boxes side by side, like the 2FA code screen of an authenticator app */
 .otp {
   display: grid;
@@ -172,7 +255,8 @@
 }
 
 @media (hover: hover) {
-  .otp-box:hover {
+  .otp-box:hover,
+  .cotas-box:hover {
     border-color: var(--line-hover);
   }
 
@@ -420,6 +504,16 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 18px 0 20px;
+}
+
+.success .success__cotas {
+  margin: -6px 0 18px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.success .success__cotas:empty {
+  display: none;
 }
 
 .success .success__note {
@@ -690,6 +784,11 @@
   min-height: 36px;
   padding: 0 12px;
   font-size: 13px;
+}
+
+.adm-table small.adm-valor {
+  color: var(--text-3);
+  font-size: 12.5px;
 }
 
 .adm-empty {

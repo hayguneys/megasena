@@ -13,14 +13,16 @@ use crate::{history::Draw, validate::MAX_NUMBER};
 /// Stored in `PRAGMA user_version`; bump it when the schema changes.
 /// 1: `picks.number` was the primary key (each number had a single owner).
 /// 2: numbers may repeat between participants.
-const SCHEMA_VERSION: i64 = 2;
+/// 3: `participants.cotas`, the number of shares each person takes.
+const SCHEMA_VERSION: i64 = 3;
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS participants (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     name       TEXT    NOT NULL,
     phone      TEXT    NOT NULL UNIQUE,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    cotas      INTEGER NOT NULL DEFAULT 0 CHECK (cotas BETWEEN 0 AND 100)
 );
 CREATE TABLE IF NOT EXISTS picks (
     participant_id INTEGER NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
@@ -49,6 +51,8 @@ pub struct Entry {
     pub phone: String,
     /// Sorted ascending.
     pub numbers: Vec<u8>,
+    /// Shares taken (0 to `MAX_COTAS`).
+    pub cotas: u8,
     /// Unix seconds.
     pub created_at: i64,
 }
@@ -113,6 +117,7 @@ impl Db {
         &self,
         name: &str,
         phone: &str,
+        cotas: u8,
         numbers: &[u8],
         now: i64,
     ) -> rusqlite::Result<CreateOutcome> {
@@ -129,8 +134,8 @@ impl Db {
         }
 
         tx.execute(
-            "INSERT INTO participants (name, phone, created_at) VALUES (?1, ?2, ?3)",
-            params![name, phone, now],
+            "INSERT INTO participants (name, phone, cotas, created_at) VALUES (?1, ?2, ?3, ?4)",
+            params![name, phone, cotas, now],
         )?;
         let id = tx.last_insert_rowid();
         {
@@ -147,6 +152,7 @@ impl Db {
             name: name.to_owned(),
             phone: phone.to_owned(),
             numbers: numbers.to_vec(),
+            cotas,
             created_at: now,
         }))
     }
@@ -155,7 +161,7 @@ impl Db {
     pub fn list_entries(&self) -> rusqlite::Result<Vec<Entry>> {
         let conn = self.lock();
         let mut stmt = conn.prepare(
-            "SELECT p.id, p.name, p.phone, p.created_at, COALESCE(GROUP_CONCAT(k.number), '')
+            "SELECT p.id, p.name, p.phone, p.created_at, COALESCE(GROUP_CONCAT(k.number), ''), p.cotas
                FROM participants p
                LEFT JOIN picks k ON k.participant_id = p.id
               GROUP BY p.id
@@ -171,6 +177,7 @@ impl Db {
                 phone: r.get(2)?,
                 created_at: r.get(3)?,
                 numbers,
+                cotas: r.get(5)?,
             })
         })?;
         rows.collect()
@@ -235,8 +242,9 @@ impl Db {
     }
 }
 
-/// Creates the schema, upgrading a version-1 database in place: its `picks`
-/// table is rebuilt with the new key and every existing entry is kept.
+/// Creates the schema and upgrades older databases in place, keeping every
+/// entry: version 1's `picks` table is rebuilt with the new key, and
+/// `participants` gains the `cotas` column (0 for existing entries).
 fn migrate(conn: &mut Connection) -> rusqlite::Result<()> {
     let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     if version >= SCHEMA_VERSION {
@@ -244,17 +252,11 @@ fn migrate(conn: &mut Connection) -> rusqlite::Result<()> {
     }
     let tx = conn.transaction()?;
     // Below version 2, an existing `picks` table can only be the version-1 one.
-    let v1_picks = tx
-        .query_row(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'picks'",
-            [],
-            |_| Ok(()),
-        )
-        .optional()?
-        .is_some();
+    let v1_picks = version < 2 && table_exists(&tx, "picks")?;
     if v1_picks {
         tx.execute_batch("ALTER TABLE picks RENAME TO picks_v1;")?;
     }
+    let old_participants = table_exists(&tx, "participants")?;
     tx.execute_batch(SCHEMA)?;
     if v1_picks {
         tx.execute_batch(
@@ -266,8 +268,34 @@ fn migrate(conn: &mut Connection) -> rusqlite::Result<()> {
             "banco atualizado: as dezenas agora podem se repetir entre participantes"
         );
     }
+    let has_cotas: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('participants') WHERE name = 'cotas')",
+        [],
+        |r| r.get(0),
+    )?;
+    if old_participants && !has_cotas {
+        tx.execute_batch(
+            "ALTER TABLE participants
+               ADD COLUMN cotas INTEGER NOT NULL DEFAULT 0 CHECK (cotas BETWEEN 0 AND 100);",
+        )?;
+        log!(
+            "INFO",
+            "banco atualizado: participações agora guardam as cotas"
+        );
+    }
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     tx.commit()
+}
+
+fn table_exists(conn: &Connection, name: &str) -> rusqlite::Result<bool> {
+    Ok(conn
+        .query_row(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?1",
+            [name],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some())
 }
 
 #[cfg(test)]
@@ -285,12 +313,12 @@ mod tests {
     fn numbers_can_repeat_across_participants() {
         let db = Db::open_in_memory().unwrap();
         let ana = created(
-            db.create_entry("Ana", "81999990001", &[5, 12, 33], 1)
+            db.create_entry("Ana", "81999990001", 1, &[5, 12, 33], 1)
                 .unwrap(),
         );
         assert_eq!(ana.numbers, vec![5, 12, 33]);
         let bia = created(
-            db.create_entry("Bia", "81999990002", &[1, 12, 33, 40], 2)
+            db.create_entry("Bia", "81999990002", 1, &[1, 12, 33, 40], 2)
                 .unwrap(),
         );
         assert_eq!(bia.numbers, vec![1, 12, 33, 40]);
@@ -308,9 +336,9 @@ mod tests {
     #[test]
     fn one_entry_per_phone() {
         let db = Db::open_in_memory().unwrap();
-        created(db.create_entry("Ana", "81999990001", &[5], 1).unwrap());
+        created(db.create_entry("Ana", "81999990001", 1, &[5], 1).unwrap());
         assert!(matches!(
-            db.create_entry("Outra Ana", "81999990001", &[6], 2)
+            db.create_entry("Outra Ana", "81999990001", 1, &[6], 2)
                 .unwrap(),
             CreateOutcome::PhoneExists
         ));
@@ -320,8 +348,14 @@ mod tests {
     #[test]
     fn delete_removes_the_entry_numbers_only() {
         let db = Db::open_in_memory().unwrap();
-        let ana = created(db.create_entry("Ana", "81999990001", &[5, 6], 1).unwrap());
-        created(db.create_entry("Bia", "81999990002", &[6, 7], 2).unwrap());
+        let ana = created(
+            db.create_entry("Ana", "81999990001", 1, &[5, 6], 1)
+                .unwrap(),
+        );
+        created(
+            db.create_entry("Bia", "81999990002", 1, &[6, 7], 2)
+                .unwrap(),
+        );
         assert!(db.delete_entry(ana.id).unwrap());
         assert!(!db.delete_entry(ana.id).unwrap());
         let counts = db.pick_counts().unwrap();
@@ -350,9 +384,10 @@ mod tests {
         let list = db.list_entries().unwrap();
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].numbers, vec![5, 12]);
+        assert_eq!(list[0].cotas, 0);
 
         // 12 was exclusive in version 1; now someone else can pick it too.
-        created(db.create_entry("Bia", "81999990002", &[12], 2).unwrap());
+        created(db.create_entry("Bia", "81999990002", 1, &[12], 2).unwrap());
         assert_eq!(db.pick_counts().unwrap()[11], 2);
 
         let version: i64 = db
@@ -360,6 +395,46 @@ mod tests {
             .query_row("PRAGMA user_version", [], |r| r.get(0))
             .unwrap();
         assert_eq!(version, SCHEMA_VERSION);
+    }
+
+    #[test]
+    fn cotas_are_stored_and_listed() {
+        let db = Db::open_in_memory().unwrap();
+        let ana = created(db.create_entry("Ana", "81999990001", 3, &[5], 1).unwrap());
+        assert_eq!(ana.cotas, 3);
+        created(db.create_entry("Bia", "81999990002", 0, &[6], 2).unwrap());
+        created(
+            db.create_entry("Caio", "81999990003", 100, &[7], 3)
+                .unwrap(),
+        );
+        let cotas: Vec<u8> = db.list_entries().unwrap().iter().map(|e| e.cotas).collect();
+        assert_eq!(cotas, vec![3, 0, 100]);
+        assert!(db
+            .create_entry("Davi", "81999990004", 101, &[8], 4)
+            .is_err());
+    }
+
+    #[test]
+    fn upgrades_a_version_2_database_adding_cotas() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE participants (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+                                        phone TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL);
+             CREATE TABLE picks (participant_id INTEGER NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
+                                 number INTEGER NOT NULL CHECK (number BETWEEN 1 AND 60),
+                                 PRIMARY KEY (participant_id, number));
+             INSERT INTO participants (name, phone, created_at) VALUES ('Ana', '81999990001', 1);
+             INSERT INTO picks (participant_id, number) VALUES (1, 5), (1, 12);
+             PRAGMA user_version = 2;",
+        )
+        .unwrap();
+
+        let db = Db::init(conn).unwrap();
+        let list = db.list_entries().unwrap();
+        assert_eq!((list.len(), list[0].cotas), (1, 0));
+        assert_eq!(list[0].numbers, vec![5, 12]);
+        created(db.create_entry("Bia", "81999990002", 4, &[12], 2).unwrap());
+        assert_eq!(db.list_entries().unwrap()[1].cotas, 4);
     }
 
     #[test]
