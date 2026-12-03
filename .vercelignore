@@ -1,0 +1,6 @@
+# Only the Vercel version is deployed; the Rust server and local data stay out.
+target/
+dados/
+images/
+*.tar
+*.local.gs

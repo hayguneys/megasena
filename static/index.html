@@ -119,6 +119,22 @@
             <p class="ui-msg" id="cotas-msg" aria-live="polite"></p>
           </div>
 
+          <div class="pix-aviso" role="note">
+            <svg class="pix-aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>
+            <div class="pix-aviso__corpo">
+              <p>Lembre de fazer o pagamento da cota para essa chave pix</p>
+              <button type="button" class="pix-chave" id="pix-chave" data-chave="5e601912-05e7-49a9-a92f-407cbd95061d" aria-describedby="pix-status">
+                <span class="pix-chave__texto">5e601912-05e7-49a9-a92f-407cbd95061d</span>
+                <span class="pix-chave__acao">
+                  <svg class="pix-ico-copiar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  <svg class="pix-ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                  <span id="pix-acao">Copiar</span>
+                </span>
+              </button>
+              <span class="sr-only" id="pix-status" aria-live="polite"></span>
+            </div>
+          </div>
+
           <fieldset class="otp-field" aria-describedby="otp-help otp-msg">
             <legend class="ui-label otp-legend"><span>Suas dezenas</span><span class="otp-count" id="otp-count">0 de 6</span></legend>
             <div class="otp" id="otp">

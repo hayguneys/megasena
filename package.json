@@ -1,0 +1,12 @@
+{
+  "name": "bolao-megasena",
+  "private": true,
+  "description": "Versão Vercel do bolão: páginas estáticas + funções em api/, com a planilha Google como banco.",
+  "type": "module",
+  "scripts": {
+    "build": "node vercel/build.mjs"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

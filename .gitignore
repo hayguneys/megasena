@@ -1,3 +1,9 @@
 /target
 /dados
 *.tar
+
+# Vercel build output and local CLI state
+public/
+.vercel/
+# Apps Script with the real SHEET_ID, for copy/paste only
+*.local.gs

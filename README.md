@@ -30,6 +30,23 @@ printf 'senha-forte' | docker secret create megasena_admin_senha -
 Crie a stack com [stack.yml](stack.yml) e `MEGASENA_IMAGE_TAG=<tag>`. Fica em `/megasena/`;
 a organização entra em `/megasena/admin` (usuário `organizacao`). Uma réplica só, por causa do SQLite.
 
+## Publicar na Vercel (alternativa sem servidor)
+
+A mesma página roda na Vercel com a **planilha Google como banco de dados**: páginas estáticas
+geradas por [vercel/build.mjs](vercel/build.mjs), funções em [api/](api/) (mesmas regras e
+mensagens do servidor em Rust) e o Apps Script [apps-script/Code.gs](apps-script/Code.gs) lendo e
+gravando a aba "Participações". Configuração em [vercel.json](vercel.json).
+
+1. Instale o Apps Script (passos no topo do `Code.gs`, com `MODO = 'banco'`) e anote o URL `/exec`
+   e o token.
+2. Na Vercel: Add New → Project → importe este repositório (Framework Preset: Other; o resto vem
+   do `vercel.json`).
+3. Em Environment Variables: `SHEETS_URL`, `SHEETS_TOKEN`, `ADMIN_PASSWORD` (e, se quiser,
+   `ADMIN_USER`, `DEADLINE_AT`, `DRAW_AT`, `BOLAO_GROUP`). Deploy.
+
+Mudou uma variável? Faça Redeploy. A página pública é `/`, a organização `/admin` (usuário
+`admin` por padrão). Cada redeploy também busca concursos novos na Caixa para o histograma.
+
 ## Dados
 
 As participações ficam em `$DATA_DIR/megasena.db` (no Swarm, volume `megasena-dados`). Em `/admin`
@@ -37,11 +54,13 @@ dá para ver as cotas e o total a receber, quem escolheu cada dezena, excluir pa
 **baixar a planilha (CSV)**.
 Nomes e celulares não aparecem na página pública nem nos logs.
 
-**Cópia numa planilha Google (opcional).** A cada inscrição ou exclusão o app envia a lista
-completa para um Apps Script, que reescreve a aba "Participações". O SQLite continua sendo a
-fonte; se o Google falhar, o app tenta de novo e a página não é afetada. Para instalar:
+**Cópia numa planilha Google (opcional, só no Swarm).** A cada inscrição ou exclusão o app envia
+a lista completa para um Apps Script, que reescreve a aba "Participações". O SQLite continua sendo
+a fonte; se o Google falhar, o app tenta de novo e a página não é afetada. Para instalar:
 
-1. Cole [apps-script/Code.gs](apps-script/Code.gs) no editor do Apps Script e preencha `SHEET_ID`.
+1. Cole [apps-script/Code.gs](apps-script/Code.gs) no editor do Apps Script, preencha `SHEET_ID` e
+   troque `MODO` para `'espelho'` (no modo `'banco'`, o da Vercel, o espelho é recusado para não
+   apagar o que a Vercel gravou). Nunca ligue os dois apps na mesma aba.
 2. Execute a função `configurar` e copie o token que aparece no registro de execução.
 3. Implantar → Nova implantação → App da Web (executar como: você; acesso: qualquer pessoa).
 4. Defina `SHEETS_URL` (o URL `/exec`) e `SHEETS_TOKEN` no app (no Swarm, veja [stack.yml](stack.yml)).

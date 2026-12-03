@@ -26,6 +26,9 @@
   // between people, so this is information only and never blocks a choice.
   let counts = initial.state.counts;
   let participants = initial.state.participants;
+  // The static (Vercel) page ships without live counts: they arrive with the
+  // first /api/state call. Until then the readouts show "—", not a fake 0.
+  let stateLoaded = !initial.state.pending;
   // After a successful registration the confirmation stays up this long,
   // then the form comes back empty for the next registration.
   const RETURN_AFTER_S = 60;
@@ -92,6 +95,61 @@
   cotasSel.addEventListener('change', () => {
     renderCotas();
     validateCotas();
+  });
+
+  // ------------------------------------------------------- Pix key copy
+  // The Clipboard API needs https (or localhost); older and in-app browsers
+  // fall back to a hidden textarea + execCommand, which also works on iOS.
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {
+      /* fall through */
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    ta.focus({ preventScroll: true });
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  const pixBtn = $('#pix-chave');
+  const pixAcao = $('#pix-acao');
+  const pixStatus = $('#pix-status');
+  let pixTimer = null;
+  pixBtn.addEventListener('click', async () => {
+    const ok = await copyText(pixBtn.dataset.chave);
+    clearTimeout(pixTimer);
+    pixBtn.classList.toggle('is-copied', ok);
+    pixAcao.textContent = ok ? 'Copiada!' : 'Copie à mão';
+    pixStatus.textContent = ok ? 'Chave Pix copiada.' : 'Não foi possível copiar: selecione a chave e copie.';
+    if (!ok) {
+      // leave the key selected so a long-press / Ctrl+C finishes the job
+      const range = document.createRange();
+      range.selectNodeContents(pixBtn.querySelector('.pix-chave__texto'));
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    pixTimer = setTimeout(() => {
+      pixBtn.classList.remove('is-copied');
+      pixAcao.textContent = 'Copiar';
+      pixStatus.textContent = '';
+    }, 2500);
   });
 
   // ------------------------------------------------- OTP-style number boxes
@@ -411,6 +469,7 @@
 
   // ------------------------------------------------------- live state / KPIs
   function renderKpis() {
+    if (!stateLoaded) return;
     const covered = counts.filter((c) => c > 0).length;
     $('#kpi-participantes').textContent = nf.format(participants);
     $('#kpi-cobertas').textContent = String(covered);
@@ -429,6 +488,7 @@
   // readouts (and the chart tooltips, which read `counts` when shown).
   function applyState(s) {
     if (!s) return;
+    stateLoaded = true;
     counts = s.counts;
     participants = s.participants;
     renderKpis();
@@ -442,7 +502,9 @@
 
   async function refreshState() {
     try {
-      const r = await fetch('api/state', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      // No `cache: 'no-store'`: the server already forbids browser caching, and
+      // the request header it adds would bypass the CDN cache on Vercel.
+      const r = await fetch('api/state', { headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(String(r.status));
       applyState(await r.json());
       setLive(true);
@@ -929,6 +991,11 @@
   }
 
   function describeBolao() {
+    if (!stateLoaded) {
+      $('#bolao-sub').textContent = 'Carregando…';
+      $('#bolao-vazio').hidden = true;
+      return;
+    }
     const covered = counts.filter((c) => c > 0).length;
     $('#bolao-sub').textContent =
       `${nf.format(participants)} ${participants === 1 ? 'participante' : 'participantes'} · ` +
@@ -1055,6 +1122,7 @@
   renderTable();
   tick();
   setInterval(tick, 1000);
+  if (!stateLoaded) refreshState();
 
   // Canvas text needs the web fonts loaded before the first draw.
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();

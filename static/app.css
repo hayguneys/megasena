@@ -225,6 +225,112 @@
   display: none;
 }
 
+/* Pix reminder; the whole key is one button so a single click/tap copies it */
+.pix-aviso {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid rgba(208, 143, 30, 0.45);
+  border-radius: 14px;
+  background: rgba(208, 143, 30, 0.08);
+}
+
+.pix-aviso__icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--ouro-claro);
+}
+
+.pix-aviso__corpo {
+  min-width: 0;
+  flex: 1;
+}
+
+.pix-aviso__corpo p {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.pix-chave {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border: 1px dashed rgba(255, 209, 102, 0.55);
+  border-radius: 10px;
+  background: rgba(3, 18, 12, 0.55);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.pix-chave__texto {
+  min-width: 0;
+  font: 600 13.5px/1.35 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.pix-chave__acao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ouro);
+  color: var(--on-ouro);
+  font: 700 12.5px/1 var(--font-sans);
+}
+
+.pix-chave__acao svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pix-ico-ok,
+.pix-chave.is-copied .pix-ico-copiar {
+  display: none;
+}
+
+.pix-chave.is-copied .pix-ico-ok {
+  display: block;
+}
+
+.pix-chave.is-copied {
+  border-style: solid;
+  border-color: var(--verde-claro);
+}
+
+.pix-chave.is-copied .pix-chave__acao {
+  background: var(--verde-claro);
+  color: #03120c;
+}
+
+.pix-chave:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Six boxes side by side, like the 2FA code screen of an authenticator app */
 .otp {
   display: grid;
@@ -258,6 +364,11 @@
   .otp-box:hover,
   .cotas-box:hover {
     border-color: var(--line-hover);
+  }
+
+  .pix-chave:hover {
+    border-color: var(--ouro-claro);
+    background: rgba(3, 18, 12, 0.8);
   }
 
   .vol-cell:hover {
